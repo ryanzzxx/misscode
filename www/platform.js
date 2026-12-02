@@ -1,10 +1,121 @@
 (function () {
+  const FB_VER = '10.14.1';
+  const RESUME_KEY = '__misscode_resume_point';
+  const LAST_CLOUD_TS_KEY = '__misscode_last_cloud_ts';
+
+  function showToast(msg) {
+    let el = document.getElementById('mc-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'mc-toast';
+      el.className = 'mc-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function formatElapsedPt(ts) {
+    if (!ts) return 'não salvo na nuvem';
+    const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+    if (diffSec < 60) return 'salvo há ' + diffSec + ' seg';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return 'salvo há ' + diffMin + ' min';
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return 'salvo há ' + diffHr + ' h';
+    const diffDays = Math.floor(diffHr / 24);
+    return 'salvo há ' + diffDays + ' d';
+  }
+
   const MissCodeVault = {
     DB_NAME: 'MissCodePersistentVault',
     STORE_NAME: 'kv_backup',
     FILE_NAME: 'misscode_progress_vault.json',
     _db: null,
-    _syncTimer: null,
+    _fbPromise: null,
+    _currentUser: null,
+    _lastCloudSavedAt: Number(localStorage.getItem(LAST_CLOUD_TS_KEY) || 0),
+    _isSavingCloud: false,
+
+    async getFirebaseHandles() {
+      if (this._fbPromise) return this._fbPromise;
+      this._fbPromise = (async () => {
+        try {
+          const authMod = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`);
+          const fsMod = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+          const auth = authMod.getAuth();
+          const db = fsMod.getFirestore();
+          return { auth, db, authMod, fsMod };
+        } catch (_) {
+          return null;
+        }
+      })();
+      return this._fbPromise;
+    },
+
+    captureCurrentWorkspaceState() {
+      try {
+        const langInd = document.getElementById('top-lang-indicator');
+        const promptSel = document.getElementById('prompt-select');
+        const codeEditor = document.getElementById('code-editor');
+        const activeLangBtn = document.querySelector('#language-buttons-list button.active, #language-buttons-list button[aria-pressed="true"]');
+        const state = {
+          langText: langInd ? langInd.textContent.replace(':', '').trim() : '',
+          langId: activeLangBtn ? (activeLangBtn.dataset.lang || activeLangBtn.id || activeLangBtn.textContent.trim()) : '',
+          projectIndex: promptSel ? promptSel.selectedIndex : 0,
+          projectValue: promptSel ? promptSel.value : '',
+          editorCode: codeEditor ? codeEditor.value : '',
+          cursorPos: codeEditor ? (codeEditor.selectionStart || 0) : 0,
+          scrollTop: codeEditor ? codeEditor.scrollTop : 0,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(RESUME_KEY, JSON.stringify(state));
+      } catch (_) {}
+    },
+
+    applyResumeState() {
+      try {
+        const raw = localStorage.getItem(RESUME_KEY);
+        if (!raw) return;
+        const state = JSON.parse(raw);
+        if (!state) return;
+
+        const langBtns = Array.from(document.querySelectorAll('#language-buttons-list button'));
+        if (langBtns.length && (state.langText || state.langId)) {
+          const match = langBtns.find(b =>
+            (state.langId && (b.dataset.lang === state.langId || b.id === state.langId)) ||
+            (state.langText && b.textContent.toLowerCase().includes(state.langText.toLowerCase()))
+          );
+          if (match) match.click();
+        }
+
+        setTimeout(() => {
+          const promptSel = document.getElementById('prompt-select');
+          if (promptSel && typeof state.projectIndex === 'number' && promptSel.options[state.projectIndex]) {
+            promptSel.selectedIndex = state.projectIndex;
+            promptSel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+
+          setTimeout(() => {
+            const codeEditor = document.getElementById('code-editor');
+            if (codeEditor && typeof state.editorCode === 'string' && state.editorCode.length > 0) {
+              codeEditor.value = state.editorCode;
+              codeEditor.dispatchEvent(new Event('input', { bubbles: true }));
+              if (typeof state.cursorPos === 'number') {
+                codeEditor.selectionStart = codeEditor.selectionEnd = state.cursorPos;
+              }
+              if (typeof state.scrollTop === 'number') {
+                codeEditor.scrollTop = state.scrollTop;
+              }
+            }
+            const refreshBtn = document.getElementById('btn-refresh-preview');
+            if (refreshBtn) refreshBtn.click();
+          }, 120);
+        }, 120);
+      } catch (_) {}
+    },
 
     openDB() {
       return new Promise((resolve) => {
@@ -29,7 +140,7 @@
       const dump = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k) dump[k] = localStorage.getItem(k);
+        if (k && k !== LAST_CLOUD_TS_KEY) dump[k] = localStorage.getItem(k);
       }
       return dump;
     },
@@ -68,40 +179,99 @@
           });
         }
       } catch (_) {}
-
-      clearTimeout(this._syncTimer);
-      this._syncTimer = setTimeout(() => this.syncToCloud(dump), 1500);
     },
 
-    async syncToCloud(dump) {
+    updateCloudButtonUI() {
+      const btn = document.getElementById('btn-cloud-save-now');
+      const lbl = document.getElementById('mc-cloud-time');
+      if (!btn || !lbl) return;
+
+      if (this._currentUser) {
+        btn.classList.add('is-logged');
+        btn.classList.remove('is-guest');
+        btn.disabled = this._isSavingCloud;
+        btn.textContent = this._isSavingCloud ? '⏳ Salvando...' : '☁️ Salvar Progresso';
+        lbl.textContent = formatElapsedPt(this._lastCloudSavedAt);
+      } else {
+        btn.classList.remove('is-logged');
+        btn.classList.add('is-guest');
+        btn.disabled = false;
+        btn.textContent = '☁️ Salvar Progresso';
+        lbl.textContent = 'faça login para nuvem';
+      }
+    },
+
+    async saveToCloudNow(triggerSource) {
+      this.captureCurrentWorkspaceState();
+      await this.persistSnapshot();
+
+      const fb = await this.getFirebaseHandles();
+      const user = (fb && fb.auth && fb.auth.currentUser) || this._currentUser;
+
+      if (!user || !fb) {
+        if (triggerSource === 'button') {
+          const loginBtn = document.getElementById('btn-top-login') || document.querySelector('[data-action="login"], .login-trigger-btn');
+          if (loginBtn) loginBtn.click();
+          showToast('Entre na sua conta Google para salvar o progresso na nuvem.');
+        } else if (triggerSource === 'shortcut') {
+          showToast('Progresso salvo localmente (faça login para salvar na nuvem).');
+        }
+        return false;
+      }
+
+      if (this._isSavingCloud) return false;
+      this._isSavingCloud = true;
+      this.updateCloudButtonUI();
+
       try {
-        const auth = window.firebase?.auth?.();
-        const user = auth && auth.currentUser;
-        if (!user || !window.firebase?.firestore) return;
-        await window.firebase.firestore()
-          .collection('users')
-          .doc(user.uid)
-          .set({
-            misscodeVault: dump,
-            updatedAt: Date.now()
-          }, { merge: true });
-      } catch (_) {}
+        const dump = this.collectAllLocalData();
+        const now = Date.now();
+        const userRef = fb.fsMod.doc(fb.db, 'users', user.uid);
+        await fb.fsMod.setDoc(userRef, {
+          misscodeVault: dump,
+          updatedAt: now,
+          email: user.email || '',
+          displayName: user.displayName || ''
+        }, { merge: true });
+
+        this._lastCloudSavedAt = now;
+        localStorage.setItem(LAST_CLOUD_TS_KEY, String(now));
+        this._isSavingCloud = false;
+        this.updateCloudButtonUI();
+        showToast('Progresso salvo na nuvem com sucesso!');
+        return true;
+      } catch (_) {
+        this._isSavingCloud = false;
+        this.updateCloudButtonUI();
+        showToast('Erro ao sincronizar com a nuvem. Tente novamente.');
+        return false;
+      }
     },
 
     async pullFromCloud(user) {
       try {
-        if (!user || !window.firebase?.firestore) return false;
-        const doc = await window.firebase.firestore().collection('users').doc(user.uid).get();
-        if (doc.exists && doc.data()?.misscodeVault) {
-          const cloudData = doc.data().misscodeVault;
-          let restored = false;
+        const fb = await this.getFirebaseHandles();
+        if (!fb || !user) return false;
+        const userRef = fb.fsMod.doc(fb.db, 'users', user.uid);
+        const snap = await fb.fsMod.getDoc(userRef);
+        if (snap.exists() && snap.data()?.misscodeVault) {
+          const cloudData = snap.data().misscodeVault;
+          const cloudUpdatedAt = Number(snap.data().updatedAt || 0);
+          let changed = false;
+
           Object.entries(cloudData).forEach(([k, v]) => {
             if (typeof v === 'string' && localStorage.getItem(k) !== v) {
               localStorage.setItem(k, v);
-              restored = true;
+              changed = true;
             }
           });
-          if (restored) {
+
+          if (cloudUpdatedAt > 0) {
+            this._lastCloudSavedAt = cloudUpdatedAt;
+            localStorage.setItem(LAST_CLOUD_TS_KEY, String(cloudUpdatedAt));
+          }
+
+          if (changed) {
             await this.persistSnapshot();
             return true;
           }
@@ -112,7 +282,7 @@
 
     async restoreIfEmpty() {
       const hasProgress = Object.keys(this.collectAllLocalData()).some(k =>
-        k.includes('missia') || k.includes('misscode') || k.includes('saved') || k.includes('xp')
+        k.includes('missia') || k.includes('misscode') || k.includes('saved') || k.includes('xp') || k === RESUME_KEY
       );
       if (hasProgress) {
         this.persistSnapshot();
@@ -170,22 +340,25 @@
     },
 
     exportBackupFile() {
+      this.captureCurrentWorkspaceState();
       const payload = JSON.stringify({
         app: 'MissCode',
+        version: 2,
         exportedAt: new Date().toISOString(),
         data: this.collectAllLocalData()
       }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `misscode_progresso_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `progresso_misscode_${new Date().toISOString().slice(0, 10)}.misscode`;
       a.click();
+      showToast('Arquivo de progresso exportado!');
     },
 
     importBackupFile() {
       const input = document.createElement('input');
       input.type = 'file';
-      input.accept = '.json,application/json';
+      input.accept = '.misscode,.json,application/json';
       input.onchange = (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -194,13 +367,18 @@
           try {
             const parsed = JSON.parse(ev.target.result);
             const data = parsed.data || parsed;
+            if (!data || typeof data !== 'object') throw new Error();
             Object.entries(data).forEach(([k, v]) => {
               if (typeof v === 'string') localStorage.setItem(k, v);
             });
             await this.persistSnapshot();
+            if (this._currentUser) {
+              await this.saveToCloudNow('import');
+            }
+            sessionStorage.setItem('misscode_apply_resume', '1');
             window.location.reload();
           } catch (_) {
-            alert('Arquivo de backup inválido.');
+            showToast('Arquivo de progresso inválido.');
           }
         };
         reader.readAsText(file);
@@ -213,16 +391,29 @@
       const origRemove = localStorage.removeItem.bind(localStorage);
       localStorage.setItem = (k, v) => {
         origSet(k, v);
-        this.persistSnapshot();
+        if (k !== LAST_CLOUD_TS_KEY) this.persistSnapshot();
       };
       localStorage.removeItem = (k) => {
         origRemove(k);
         this.persistSnapshot();
       };
-      window.addEventListener('pagehide', () => this.persistSnapshot());
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') this.persistSnapshot();
+      window.addEventListener('pagehide', () => {
+        this.captureCurrentWorkspaceState();
+        this.persistSnapshot();
       });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          this.captureCurrentWorkspaceState();
+          this.persistSnapshot();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          this.saveToCloudNow('shortcut');
+        }
+      }, true);
     }
   };
 
@@ -231,9 +422,77 @@
   MissCodeVault.restoreIfEmpty().then((restored) => {
     if (restored && !sessionStorage.getItem('misscode_reloaded_vault')) {
       sessionStorage.setItem('misscode_reloaded_vault', '1');
+      sessionStorage.setItem('misscode_apply_resume', '1');
       window.location.reload();
     }
   });
+
+  function setupSyncControls() {
+    const saveProjBtn = document.getElementById('btn-save-project');
+    const topbarLeft = document.querySelector('.topbar-left');
+    const topbarActions = document.querySelector('.topbar-actions');
+
+    if (saveProjBtn && !document.getElementById('mc-ei-wrap')) {
+      const eiWrap = document.createElement('div');
+      eiWrap.id = 'mc-ei-wrap';
+      eiWrap.className = 'mc-ei-wrap';
+      eiWrap.innerHTML = `
+        <button type="button" id="btn-export-import-toggle" class="glass-btn">⇄ Exportar / Importar</button>
+        <div id="mc-ei-menu" class="mc-ei-menu">
+          <button type="button" class="mc-ei-item" id="mc-btn-export-all">
+            <span>📤 Exportar Progresso (.misscode)</span>
+            <small>Salva códigos, cronograma, desafios e onde parou</small>
+          </button>
+          <button type="button" class="mc-ei-item" id="mc-btn-import-all">
+            <span>📥 Importar Progresso (.misscode)</span>
+            <small>Restaura tudo e retoma exatamente de onde parou</small>
+          </button>
+        </div>
+      `;
+      saveProjBtn.replaceWith(eiWrap);
+
+      const toggleBtn = document.getElementById('btn-export-import-toggle');
+      const menu = document.getElementById('mc-ei-menu');
+
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('is-open');
+      });
+
+      document.getElementById('mc-btn-export-all').addEventListener('click', () => {
+        menu.classList.remove('is-open');
+        MissCodeVault.exportBackupFile();
+      });
+
+      document.getElementById('mc-btn-import-all').addEventListener('click', () => {
+        menu.classList.remove('is-open');
+        MissCodeVault.importBackupFile();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!eiWrap.contains(e.target)) menu.classList.remove('is-open');
+      });
+    }
+
+    const hostContainer = topbarActions || topbarLeft;
+    if (hostContainer && !document.getElementById('mc-cloud-box')) {
+      const cloudBox = document.createElement('div');
+      cloudBox.id = 'mc-cloud-box';
+      cloudBox.className = 'mc-cloud-box';
+      cloudBox.innerHTML = `
+        <button type="button" id="btn-cloud-save-now" class="glass-btn mc-cloud-btn is-guest" title="Salvar progresso na nuvem (Ctrl+S)">☁️ Salvar Progresso</button>
+        <span id="mc-cloud-time" class="mc-cloud-time">faça login para nuvem</span>
+      `;
+      hostContainer.insertBefore(cloudBox, hostContainer.firstChild);
+
+      document.getElementById('btn-cloud-save-now').addEventListener('click', () => {
+        MissCodeVault.saveToCloudNow('button');
+      });
+    }
+
+    MissCodeVault.updateCloudButtonUI();
+    setInterval(() => MissCodeVault.updateCloudButtonUI(), 1000);
+  }
 
   function detectPlatformEnv() {
     const params = new URLSearchParams(window.location.search);
@@ -369,13 +628,13 @@
       sheet.id = 'mobile-tools-sheet';
       sheet.className = 'mobile-tools-sheet';
       sheet.innerHTML = `
-        <div style="font-size:0.78rem;font-weight:700;color:#38bdf8;">Escolher Projeto & Salvar</div>
+        <div style="font-size:0.78rem;font-weight:700;color:#38bdf8;">Projeto & Progresso</div>
         <div id="mobile-select-slot"></div>
         <div class="mobile-tools-grid">
-          <button type="button" class="glass-btn" data-proxy="btn-save-project">💾 Salvar Projeto</button>
+          <button type="button" class="glass-btn" id="mb-vault-export">📤 Exportar Progresso</button>
+          <button type="button" class="glass-btn" id="mb-vault-import">📥 Importar Progresso</button>
           <button type="button" class="glass-btn primary-btn" data-proxy="btn-export-html">⬇️ Baixar .HTML</button>
-          <button type="button" class="glass-btn" id="mb-vault-export">🛡️ Backup Progresso</button>
-          <button type="button" class="glass-btn" id="mb-vault-import">📂 Restaurar Backup</button>
+          <button type="button" class="glass-btn" id="mb-cloud-sync">☁️ Salvar na Nuvem</button>
         </div>
       `;
       document.body.appendChild(sheet);
@@ -408,6 +667,11 @@
       document.getElementById('mb-vault-import').addEventListener('click', () => {
         sheet.classList.remove('is-open');
         MissCodeVault.importBackupFile();
+      });
+
+      document.getElementById('mb-cloud-sync').addEventListener('click', () => {
+        sheet.classList.remove('is-open');
+        MissCodeVault.saveToCloudNow('button');
       });
     }
 
@@ -551,21 +815,34 @@
     setMobileTab('editor');
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     applyEnvClass();
+    setupSyncControls();
     initMobileWorkspace();
     setTimeout(syncMobileContextChip, 450);
 
-    setTimeout(() => {
-      if (window.firebase?.auth) {
-        window.firebase.auth().onAuthStateChanged(async (user) => {
+    if (sessionStorage.getItem('misscode_apply_resume') === '1') {
+      sessionStorage.removeItem('misscode_apply_resume');
+      setTimeout(() => MissCodeVault.applyResumeState(), 550);
+    }
+
+    setTimeout(async () => {
+      const fb = await MissCodeVault.getFirebaseHandles();
+      if (fb && fb.auth && fb.authMod) {
+        fb.authMod.onAuthStateChanged(fb.auth, async (user) => {
+          MissCodeVault._currentUser = user || null;
+          MissCodeVault.updateCloudButtonUI();
           if (user) {
             const updatedFromCloud = await MissCodeVault.pullFromCloud(user);
-            if (updatedFromCloud) window.location.reload();
+            if (updatedFromCloud && !sessionStorage.getItem('misscode_cloud_synced_once')) {
+              sessionStorage.setItem('misscode_cloud_synced_once', '1');
+              sessionStorage.setItem('misscode_apply_resume', '1');
+              window.location.reload();
+            }
           }
         });
       }
-    }, 1000);
+    }, 600);
   });
 
   window.addEventListener('resize', () => {

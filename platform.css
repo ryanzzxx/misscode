@@ -1,3 +1,126 @@
+.mc-sync-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.mc-ei-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.mc-ei-menu {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 245px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(11, 17, 30, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+  z-index: 120;
+}
+
+.mc-ei-menu.is-open {
+  display: flex;
+}
+
+.mc-ei-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(19, 30, 52, 0.96);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mc-ei-item:hover {
+  background: rgba(37, 99, 235, 0.25);
+  border-color: #38bdf8;
+}
+
+.mc-ei-item small {
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.mc-cloud-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.mc-cloud-btn {
+  padding: 6px 11px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  border-radius: 9px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.mc-cloud-btn.is-logged {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(14, 165, 233, 0.28)) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  color: #f8fafc !important;
+}
+
+.mc-cloud-btn.is-guest {
+  opacity: 0.72;
+}
+
+.mc-cloud-time {
+  margin-top: 3px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.mc-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(11, 17, 30, 0.97);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mc-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 body.env-android,
 body.env-ios {
   overscroll-behavior-y: none;
@@ -185,13 +308,34 @@ body.env-android .topbar-left .top-prompt-picker,
 body.env-android .topbar-left #btn-save-project,
 body.env-android .topbar-left #btn-export-html,
 body.env-android .topbar-left #btn-export-code,
+body.env-android .topbar-left .mc-ei-wrap,
 body.env-android .topbar-actions #ui-locale-select,
 body.env-ios .topbar-left .top-prompt-picker,
 body.env-ios .topbar-left #btn-save-project,
 body.env-ios .topbar-left #btn-export-html,
 body.env-ios .topbar-left #btn-export-code,
+body.env-ios .topbar-left .mc-ei-wrap,
 body.env-ios .topbar-actions #ui-locale-select {
   display: none !important;
+}
+
+body.env-android .mc-cloud-btn,
+body.env-ios .mc-cloud-btn {
+  padding: 5px 8px !important;
+  font-size: 0.68rem !important;
+}
+
+body.env-android .mc-cloud-time,
+body.env-ios .mc-cloud-time {
+  font-size: 0.56rem !important;
+}
+
+body.env-android .mc-toast,
+body.env-ios .mc-toast {
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
+  text-align: center;
 }
 
 .mobile-proj-chip {
@@ -203,13 +347,13 @@ body.env-ios .mobile-proj-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  max-width: 165px;
-  padding: 6px 10px;
+  max-width: 145px;
+  padding: 6px 9px;
   border-radius: 999px;
   background: rgba(37, 99, 235, 0.22);
   border: 1px solid rgba(56, 189, 248, 0.45);
   color: #bae6fd;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -225,9 +369,9 @@ body.env-ios .mobile-more-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  height: 34px;
-  padding: 0 8px !important;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 7px !important;
   font-size: 0.95rem;
   font-weight: 800;
 }
@@ -328,10 +472,82 @@ body.env-ios[data-mobile-tab="langs"] .language-buttons-list {
 }
 
 body.env-android .language-buttons-list button,
-body.env-ios .language-buttons-list button {
+body.env-ios .language-buttons-list button,
+body.env-android .language-buttons-list [role="button"],
+body.env-ios .language-buttons-list [role="button"] {
+  position: relative !important;
+  overflow: hidden !important;
   background: rgba(17, 27, 46, 0.96) !important;
-  border: 1px solid rgba(59, 130, 246, 0.3) !important;
-  color: #f1f5f9 !important;
+  border: 1px solid rgba(59, 130, 246, 0.34) !important;
+  color: #f8fafc !important;
+  padding: 10px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+
+body.env-android .language-buttons-list button.active,
+body.env-ios .language-buttons-list button.active,
+body.env-android .language-buttons-list button[aria-pressed="true"],
+body.env-ios .language-buttons-list button[aria-pressed="true"] {
+  background: rgba(30, 58, 138, 0.45) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+}
+
+body.env-android .language-buttons-list button strong,
+body.env-ios .language-buttons-list button strong,
+body.env-android .language-buttons-list button b,
+body.env-ios .language-buttons-list button b,
+body.env-android .language-buttons-list button h4,
+body.env-ios .language-buttons-list button h4,
+body.env-android .language-buttons-list button span:first-of-type,
+body.env-ios .language-buttons-list button span:first-of-type {
+  color: #f8fafc !important;
+  font-weight: 800 !important;
+  font-size: 0.84rem !important;
+  line-height: 1.2 !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+body.env-android .language-buttons-list button small,
+body.env-ios .language-buttons-list button small,
+body.env-android .language-buttons-list button p,
+body.env-ios .language-buttons-list button p,
+body.env-android .language-buttons-list button span:last-of-type,
+body.env-ios .language-buttons-list button span:last-of-type {
+  color: #94a3b8 !important;
+  font-size: 0.68rem !important;
+  line-height: 1.25 !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+body.env-android .language-buttons-list button > svg:last-child,
+body.env-ios .language-buttons-list button > svg:last-child,
+body.env-android .language-buttons-list button [class*="watermark"],
+body.env-ios .language-buttons-list button [class*="watermark"],
+body.env-android .language-buttons-list button [class*="bg-icon"],
+body.env-ios .language-buttons-list button [class*="bg-icon"] {
+  opacity: 0.08 !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+body.env-android #saved-list *,
+body.env-ios #saved-list *,
+body.env-android #clickable-tokens button,
+body.env-ios #clickable-tokens button,
+body.env-android #autocomplete-box *,
+body.env-ios #autocomplete-box * {
+  color: #e2e8f0 !important;
+}
+
+body.env-android #clickable-tokens button,
+body.env-ios #clickable-tokens button {
+  background: rgba(19, 30, 52, 0.96) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
 }
 
 body.env-android[data-mobile-tab="editor"] .center-column,
@@ -619,83 +835,4 @@ body.env-ios .account-dropdown {
   width: auto !important;
   max-height: 80dvh !important;
   overflow-y: auto !important;
-}
-
-body.env-android .language-buttons-list button,
-body.env-ios .language-buttons-list button,
-body.env-android .language-buttons-list [role="button"],
-body.env-ios .language-buttons-list [role="button"] {
-  position: relative !important;
-  overflow: hidden !important;
-  background: rgba(17, 27, 46, 0.96) !important;
-  border: 1px solid rgba(59, 130, 246, 0.34) !important;
-  color: #f8fafc !important;
-  padding: 10px !important;
-  gap: 8px !important;
-  align-items: center !important;
-  text-align: left !important;
-}
-
-body.env-android .language-buttons-list button.active,
-body.env-ios .language-buttons-list button.active,
-body.env-android .language-buttons-list button[aria-pressed="true"],
-body.env-ios .language-buttons-list button[aria-pressed="true"] {
-  background: rgba(30, 58, 138, 0.45) !important;
-  border-color: #38bdf8 !important;
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
-}
-
-body.env-android .language-buttons-list button strong,
-body.env-ios .language-buttons-list button strong,
-body.env-android .language-buttons-list button b,
-body.env-ios .language-buttons-list button b,
-body.env-android .language-buttons-list button h4,
-body.env-ios .language-buttons-list button h4,
-body.env-android .language-buttons-list button span:first-of-type,
-body.env-ios .language-buttons-list button span:first-of-type {
-  color: #f8fafc !important;
-  font-weight: 800 !important;
-  font-size: 0.84rem !important;
-  line-height: 1.2 !important;
-  position: relative !important;
-  z-index: 2 !important;
-}
-
-body.env-android .language-buttons-list button small,
-body.env-ios .language-buttons-list button small,
-body.env-android .language-buttons-list button p,
-body.env-ios .language-buttons-list button p,
-body.env-android .language-buttons-list button span:last-of-type,
-body.env-ios .language-buttons-list button span:last-of-type {
-  color: #94a3b8 !important;
-  font-size: 0.68rem !important;
-  line-height: 1.25 !important;
-  position: relative !important;
-  z-index: 2 !important;
-}
-
-body.env-android .language-buttons-list button > svg:last-child,
-body.env-ios .language-buttons-list button > svg:last-child,
-body.env-android .language-buttons-list button [class*="watermark"],
-body.env-ios .language-buttons-list button [class*="watermark"],
-body.env-android .language-buttons-list button [class*="bg-icon"],
-body.env-ios .language-buttons-list button [class*="bg-icon"] {
-  opacity: 0.08 !important;
-  pointer-events: none !important;
-  z-index: 1 !important;
-}
-
-body.env-android #saved-list *,
-body.env-ios #saved-list *,
-body.env-android #clickable-tokens button,
-body.env-ios #clickable-tokens button,
-body.env-android #autocomplete-box *,
-body.env-ios #autocomplete-box * {
-  color: #e2e8f0 !important;
-}
-
-body.env-android #clickable-tokens button,
-body.env-ios #clickable-tokens button {
-  background: rgba(19, 30, 52, 0.96) !important;
-  border: 1px solid rgba(59, 130, 246, 0.35) !important;
 }

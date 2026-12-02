@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout código
         uses: actions/checkout@v4
@@ -23,7 +25,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Sincronizar arquivos web para www
+      - name: Sincronizar ficheiros web para www
         run: |
           mkdir -p www
           cp -f index.html style.css missia-upgrade.css missia-upgrade.js catalogo.js app.js platform.css platform.js manifest.json icon-512.png www/ 2>/dev/null || true
@@ -33,7 +35,7 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Garantir Keystore Persistente para Atualizações sem Perda de Dados
+      - name: Garantir Keystore Persistente no Repositório
         run: |
           mkdir -p android/app
           if [ ! -f android/app/misscode-release.jks ]; then
@@ -41,6 +43,11 @@ jobs:
               -alias misscode -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass misscode2026 -keypass misscode2026 \
               -dname "CN=MissCode, OU=Mobile, O=MissCode, L=SaoPaulo, ST=SP, C=BR"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add android/app/misscode-release.jks
+            git commit -m "chore: guarda keystore de assinatura [skip ci]"
+            git push
           fi
 
       - name: Compilar APK Release Assinado

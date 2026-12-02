@@ -11,31 +11,28 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 22
 
-      - name: Configurar Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: 21
 
-      - name: Sincronizar ficheiros web para www
+      - name: Sync Web Assets
         run: |
           mkdir -p www
           cp -f index.html style.css missia-upgrade.css missia-upgrade.js catalogo.js app.js platform.css platform.js manifest.json icon-512.png www/ 2>/dev/null || true
 
-      - name: Instalar dependências e sincronizar Capacitor
+      - name: Install and Sync Capacitor
         run: |
           npm install
           npx cap sync android
 
-      - name: Garantir Keystore Persistente no Repositório
+      - name: Ensure Persistent Keystore
         run: |
           mkdir -p android/app
           if [ ! -f android/app/misscode-release.jks ]; then
@@ -46,11 +43,11 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add android/app/misscode-release.jks
-            git commit -m "chore: guarda keystore de assinatura [skip ci]"
+            git commit -m "chore: store signing keystore [skip ci]"
             git push
           fi
 
-      - name: Compilar APK Release Assinado
+      - name: Build Signed Release APK
         run: |
           cd android
           chmod +x gradlew
@@ -60,7 +57,7 @@ jobs:
             -Pandroid.injected.signing.key.alias=misscode \
             -Pandroid.injected.signing.key.password=misscode2026
 
-      - name: Publicar APK nos Artifacts
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MissCode-Android-APK

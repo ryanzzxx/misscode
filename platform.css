@@ -836,3 +836,33 @@ body.env-ios .account-dropdown {
   max-height: 80dvh !important;
   overflow-y: auto !important;
 }
+
+/* Correcao de contraste no editor de codigo e inputs (Web + Mobile) */
+#code-editor,
+.code-editor,
+.editor-wrapper textarea,
+.editor-wrapper pre,
+.editor-wrapper code,
+textarea.glass-input,
+input.glass-input,
+select.glass-select {
+  background-color: #070d19 !important;
+  color: #f8fafc !important;
+  caret-color: #38bdf8 !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+#code-editor::placeholder,
+.code-editor::placeholder,
+.glass-input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+/* Caso algum container interno do editor tenha fundo branco */
+.editor-wrapper,
+.editor-area,
+.code-area {
+  background-color: #091122 !important;
+  color: #f8fafc !important;
+}

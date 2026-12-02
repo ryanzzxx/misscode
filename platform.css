@@ -620,3 +620,82 @@ body.env-ios .account-dropdown {
   max-height: 80dvh !important;
   overflow-y: auto !important;
 }
+
+body.env-android .language-buttons-list button,
+body.env-ios .language-buttons-list button,
+body.env-android .language-buttons-list [role="button"],
+body.env-ios .language-buttons-list [role="button"] {
+  position: relative !important;
+  overflow: hidden !important;
+  background: rgba(17, 27, 46, 0.96) !important;
+  border: 1px solid rgba(59, 130, 246, 0.34) !important;
+  color: #f8fafc !important;
+  padding: 10px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+
+body.env-android .language-buttons-list button.active,
+body.env-ios .language-buttons-list button.active,
+body.env-android .language-buttons-list button[aria-pressed="true"],
+body.env-ios .language-buttons-list button[aria-pressed="true"] {
+  background: rgba(30, 58, 138, 0.45) !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+}
+
+body.env-android .language-buttons-list button strong,
+body.env-ios .language-buttons-list button strong,
+body.env-android .language-buttons-list button b,
+body.env-ios .language-buttons-list button b,
+body.env-android .language-buttons-list button h4,
+body.env-ios .language-buttons-list button h4,
+body.env-android .language-buttons-list button span:first-of-type,
+body.env-ios .language-buttons-list button span:first-of-type {
+  color: #f8fafc !important;
+  font-weight: 800 !important;
+  font-size: 0.84rem !important;
+  line-height: 1.2 !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+body.env-android .language-buttons-list button small,
+body.env-ios .language-buttons-list button small,
+body.env-android .language-buttons-list button p,
+body.env-ios .language-buttons-list button p,
+body.env-android .language-buttons-list button span:last-of-type,
+body.env-ios .language-buttons-list button span:last-of-type {
+  color: #94a3b8 !important;
+  font-size: 0.68rem !important;
+  line-height: 1.25 !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+body.env-android .language-buttons-list button > svg:last-child,
+body.env-ios .language-buttons-list button > svg:last-child,
+body.env-android .language-buttons-list button [class*="watermark"],
+body.env-ios .language-buttons-list button [class*="watermark"],
+body.env-android .language-buttons-list button [class*="bg-icon"],
+body.env-ios .language-buttons-list button [class*="bg-icon"] {
+  opacity: 0.08 !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+body.env-android #saved-list *,
+body.env-ios #saved-list *,
+body.env-android #clickable-tokens button,
+body.env-ios #clickable-tokens button,
+body.env-android #autocomplete-box *,
+body.env-ios #autocomplete-box * {
+  color: #e2e8f0 !important;
+}
+
+body.env-android #clickable-tokens button,
+body.env-ios #clickable-tokens button {
+  background: rgba(19, 30, 52, 0.96) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}

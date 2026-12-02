@@ -1,9 +1,4 @@
 (function () {
-  /* ==========================================================================
-     1. COFRE TRIPLO DE PROGRESSO (LocalStorage + IndexedDB + Capacitor + Cloud)
-     Garante que o progresso, códigos salvos, XP e perfil sobrevivam a updates
-     de APK, limpeza de cache do WebView e troca de aparelho.
-     ========================================================================== */
   const MissCodeVault = {
     DB_NAME: 'MissCodePersistentVault',
     STORE_NAME: 'kv_backup',
@@ -46,7 +41,6 @@
         data: dump
       });
 
-      // Camada 1: IndexedDB
       try {
         const db = await this.openDB();
         if (db) {
@@ -55,7 +49,6 @@
         }
       } catch (_) {}
 
-      // Camada 2: Armazenamento Nativo Capacitor (SharedPreferences / UserDefaults)
       try {
         if (window.Capacitor?.Plugins?.Preferences) {
           await window.Capacitor.Plugins.Preferences.set({
@@ -65,7 +58,6 @@
         }
       } catch (_) {}
 
-      // Camada 3: Arquivo JSON no sistema de arquivos do aparelho
       try {
         if (window.Capacitor?.Plugins?.Filesystem) {
           await window.Capacitor.Plugins.Filesystem.writeFile({
@@ -77,7 +69,6 @@
         }
       } catch (_) {}
 
-      // Camada 4: Sincronização automática na Nuvem (Firebase Firestore se logado)
       clearTimeout(this._syncTimer);
       this._syncTimer = setTimeout(() => this.syncToCloud(dump), 1500);
     },
@@ -130,7 +121,6 @@
 
       let rawSnapshot = null;
 
-      // Tenta recuperar do Native Preferences
       try {
         if (window.Capacitor?.Plugins?.Preferences) {
           const res = await window.Capacitor.Plugins.Preferences.get({ key: 'misscode_vault_v1' });
@@ -138,7 +128,6 @@
         }
       } catch (_) {}
 
-      // Tenta recuperar do Native Filesystem
       if (!rawSnapshot) {
         try {
           if (window.Capacitor?.Plugins?.Filesystem) {
@@ -152,7 +141,6 @@
         } catch (_) {}
       }
 
-      // Tenta recuperar do IndexedDB
       if (!rawSnapshot) {
         try {
           const db = await this.openDB();
@@ -247,9 +235,6 @@
     }
   });
 
-  /* ==========================================================================
-     2. SEPARAÇÃO DE AMBIENTES (Web vs Android vs iOS)
-     ========================================================================== */
   function detectPlatformEnv() {
     const params = new URLSearchParams(window.location.search);
     const forced = params.get('env');
@@ -345,7 +330,6 @@
     const editorWrapper = document.querySelector('.editor-wrapper');
     const codeEditor = document.getElementById('code-editor');
 
-    // 1. Pílula do Projeto (abre APENAS seleção de projeto e ações do projeto)
     if (topbarLeft && !document.getElementById('mobile-proj-chip')) {
       const chip = document.createElement('button');
       chip.type = 'button';
@@ -362,7 +346,6 @@
       topbarLeft.appendChild(chip);
     }
 
-    // 2. Botão 3 Pontinhos (abre EXCLUSIVAMENTE o seletor de Idioma do app)
     if (topbarActions && !document.getElementById('mobile-more-btn')) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
@@ -381,7 +364,6 @@
       topbarActions.insertBefore(moreBtn, topbarActions.firstChild);
     }
 
-    // Sheet 1: Projetos & Backup
     if (!document.getElementById('mobile-tools-sheet')) {
       const sheet = document.createElement('div');
       sheet.id = 'mobile-tools-sheet';
@@ -429,7 +411,6 @@
       });
     }
 
-    // Sheet 2: Idioma (acionado pelos 3 pontinhos)
     if (!document.getElementById('mobile-lang-sheet')) {
       const langSheet = document.createElement('div');
       langSheet.id = 'mobile-lang-sheet';
@@ -474,7 +455,6 @@
       }
     });
 
-    // Barra rápida de símbolos no Editor
     if (editorWrapper && codeEditor && !document.getElementById('mobile-quick-keys')) {
       const bar = document.createElement('div');
       bar.id = 'mobile-quick-keys';
@@ -511,7 +491,6 @@
       editorWrapper.insertBefore(bar, tokenWrap || null);
     }
 
-    // Barra de navegação inferior
     if (appShell && !document.getElementById('mobile-bottom-nav')) {
       const nav = document.createElement('nav');
       nav.id = 'mobile-bottom-nav';
@@ -577,7 +556,6 @@
     initMobileWorkspace();
     setTimeout(syncMobileContextChip, 450);
 
-    // Sincronização automática na nuvem ao conectar conta Firebase
     setTimeout(() => {
       if (window.firebase?.auth) {
         window.firebase.auth().onAuthStateChanged(async (user) => {

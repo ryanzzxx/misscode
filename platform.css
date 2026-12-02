@@ -16,7 +16,6 @@ body.env-ios #fx-layer {
   pointer-events: none !important;
 }
 
-/* Unificação da paleta escura e correção de contraste de textos */
 body.env-android .glass-panel,
 body.env-android .glass-card,
 body.env-ios .glass-panel,
@@ -68,7 +67,6 @@ body.env-ios .acc-label {
   color: #94a3b8 !important;
 }
 
-/* Botões na mesma paleta dark-blue do site */
 body.env-android .glass-btn,
 body.env-ios .glass-btn {
   background: rgba(19, 30, 52, 0.96) !important;
@@ -136,7 +134,6 @@ body.env-ios .glass-input::placeholder {
   color: #64748b !important;
 }
 
-/* Shell Principal Mobile */
 body.env-android .app-shell,
 body.env-ios .app-shell {
   display: flex !important;
@@ -235,7 +232,6 @@ body.env-ios .mobile-more-btn {
   font-weight: 800;
 }
 
-/* Sheets flutuantes separados: Projetos vs Idioma */
 .mobile-tools-sheet {
   display: none;
 }
@@ -289,7 +285,6 @@ body.env-ios .mobile-tools-sheet.is-open {
   color: #ffffff;
 }
 
-/* Área de trabalho mobile em abas */
 body.env-android .workspace-grid,
 body.env-ios .workspace-grid {
   display: block !important;
@@ -318,7 +313,6 @@ body.env-ios .right-preview-sidebar {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Aba 1: Linguagens */
 body.env-android[data-mobile-tab="langs"] .left-langs-sidebar,
 body.env-ios[data-mobile-tab="langs"] .left-langs-sidebar {
   display: flex !important;
@@ -340,7 +334,6 @@ body.env-ios .language-buttons-list button {
   color: #f1f5f9 !important;
 }
 
-/* Aba 2: Editor */
 body.env-android[data-mobile-tab="editor"] .center-column,
 body.env-ios[data-mobile-tab="editor"] .center-column {
   display: flex !important;
@@ -423,7 +416,6 @@ body.env-ios[data-mobile-tab="editor"] .mobile-quick-keys {
   color: #052e16;
 }
 
-/* Aba 3: Preview em Moldura Realista de Smartphone Compacto */
 body.env-android[data-mobile-tab="preview"] .right-preview-sidebar,
 body.env-ios[data-mobile-tab="preview"] .right-preview-sidebar {
   display: flex !important;
@@ -527,7 +519,6 @@ body.env-ios .live-preview-frame {
   border-radius: 18px !important;
 }
 
-/* Aba 4: MissIA Chat sem bolhas brancas */
 body.env-android #ai-orb-btn,
 body.env-ios #ai-orb-btn {
   display: none !important;
@@ -558,7 +549,6 @@ body.env-ios .chat-messages > div {
   color: #e2e8f0 !important;
 }
 
-/* Barra de Navegação Inferior */
 .mobile-bottom-nav {
   display: none;
 }
@@ -609,7 +599,6 @@ body.kb-active .workspace-grid {
   height: calc(100dvh - 54px - env(safe-area-inset-top)) !important;
 }
 
-/* Modais responsivos */
 body.env-android .login-card,
 body.env-ios .login-card,
 body.env-android .paste-card,

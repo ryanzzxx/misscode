@@ -2,14 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>MissIA — Aprenda Programação em Tempo Real</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="missia-upgrade.css" />
-<script type="module" src="missia-upgrade.js"></script>
+  <link rel="stylesheet" href="platform.css" />
+  <script type="module" src="missia-upgrade.js"></script>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -133,7 +137,7 @@
             <span id="user-display-name">Dev</span>
           </button>
 
-<div id="account-dropdown" class="glass-card account-dropdown is-hidden" hidden>
+          <div id="account-dropdown" class="glass-card account-dropdown is-hidden" hidden>
             <div class="acc-dropdown-header">
               <h4 class="dropdown-title" data-i18n="accSettings">Configurações da Conta</h4>
               <span id="cloud-sync-badge" class="cloud-sync-badge">Local Ativo</span>
@@ -282,8 +286,8 @@
     </button>
   </div>
 
-  <script src="app.js"></script>
   <script src="catalogo.js"></script>
   <script src="app.js"></script>
+  <script src="platform.js"></script>
 </body>
 </html>

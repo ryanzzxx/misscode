@@ -2238,32 +2238,86 @@ window.addEventListener("load", async () => {
     }
   }
 
+  async function finishProviderSignIn(user, providerType) {
+    if (!user) return;
+    const current = getProf();
+    current.loggedIn = true;
+    current.uid = user.uid;
+    current.name = current.name && current.name !== "Dev" && current.name !== "Conta Google"
+      ? current.name
+      : (user.displayName || user.email || "Dev");
+    if (!current.photo && user.photoURL) current.photo = user.photoURL;
+    if (providerType === "google") current.linkedGoogle = true;
+    if (providerType === "apple") current.linkedApple = true;
+
+    await saveProf(current);
+    unlockAndShowUser();
+    renderProf();
+  }
+
   async function signInWithRealProvider(type) {
-    if (!fbAuth || !fbMods) return;
+    if (!fbAuth || !fbMods) {
+      alert("Aviso Firebase Auth: Firebase ainda não inicializou.");
+      return;
+    }
     try {
-      const { GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup } = fbMods.authMod;
+      const { GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup, signInWithRedirect, linkWithRedirect } = fbMods.authMod;
       const provider = type === "google" ? new GoogleAuthProvider() : new OAuthProvider("apple.com");
+      const isMobileCap = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+
+      if (isMobileCap) {
+        sessionStorage.setItem("mc_pending_auth_type", type);
+        if (fbAuth.currentUser) {
+          await linkWithRedirect(fbAuth.currentUser, provider);
+        } else {
+          await signInWithRedirect(fbAuth, provider);
+        }
+        return;
+      }
+
       const result = fbAuth.currentUser
         ? await linkWithPopup(fbAuth.currentUser, provider)
         : await signInWithPopup(fbAuth, provider);
 
-      const current = getProf();
-      current.loggedIn = true;
-      current.uid = result.user.uid;
-      current.name = current.name && current.name !== "Dev" && current.name !== "Conta Google"
-        ? current.name
-        : (result.user.displayName || result.user.email || "Dev");
-      if (!current.photo && result.user.photoURL) current.photo = result.user.photoURL;
-      if (type === "google") current.linkedGoogle = true;
-      if (type === "apple") current.linkedApple = true;
-
-      await saveProf(current);
-      unlockAndShowUser();
-      renderProf();
+      await finishProviderSignIn(result.user, type);
     } catch (err) {
-      alert("Aviso Firebase Auth: " + err.message);
+      const code = err && err.code ? String(err.code) : "";
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/cancelled-popup-request") {
+        try {
+          const { GoogleAuthProvider, OAuthProvider, signInWithRedirect, linkWithRedirect } = fbMods.authMod;
+          const provider = type === "google" ? new GoogleAuthProvider() : new OAuthProvider("apple.com");
+          sessionStorage.setItem("mc_pending_auth_type", type);
+          if (fbAuth.currentUser) {
+            await linkWithRedirect(fbAuth.currentUser, provider);
+          } else {
+            await signInWithRedirect(fbAuth, provider);
+          }
+          return;
+        } catch (redirErr) {
+          alert("Aviso Firebase Auth: " + (redirErr.message || code));
+          return;
+        }
+      }
+      alert("Aviso Firebase Auth: " + (err.message || code));
     }
   }
+
+  (async () => {
+    for (let i = 0; i < 30; i++) {
+      if (fbAuth && fbMods && fbMods.authMod && fbMods.authMod.getRedirectResult) break;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    if (fbAuth && fbMods && fbMods.authMod && fbMods.authMod.getRedirectResult) {
+      try {
+        const res = await fbMods.authMod.getRedirectResult(fbAuth);
+        const pendingType = sessionStorage.getItem("mc_pending_auth_type") || "google";
+        if (res && res.user) {
+          sessionStorage.removeItem("mc_pending_auth_type");
+          await finishProviderSignIn(res.user, pendingType);
+        }
+      } catch (_) {}
+    }
+  })();
 
   document.querySelectorAll("[data-auth]").forEach((btn) => {
     const clone = btn.cloneNode(true);

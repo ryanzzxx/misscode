@@ -4,26 +4,139 @@ body.env-ios {
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
   overflow: hidden;
+  background: #060a13 !important;
+  color: #f1f5f9 !important;
 }
 
 body.env-android #bg-canvas,
 body.env-ios #bg-canvas,
 body.env-android #fx-layer,
 body.env-ios #fx-layer {
-  opacity: 0.22 !important;
+  opacity: 0.2 !important;
   pointer-events: none !important;
 }
 
+/* Unificação da paleta escura e correção de contraste de textos */
 body.env-android .glass-panel,
 body.env-android .glass-card,
 body.env-ios .glass-panel,
 body.env-ios .glass-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background: rgba(11, 17, 30, 0.96) !important;
+  background: rgba(11, 17, 30, 0.97) !important;
+  border-color: rgba(59, 130, 246, 0.28) !important;
+  color: #f1f5f9 !important;
   transform: translateZ(0);
 }
 
+body.env-android .app-name,
+body.env-ios .app-name,
+body.env-android .login-title,
+body.env-ios .login-title,
+body.env-android .ai-name,
+body.env-ios .ai-name,
+body.env-android .section-title,
+body.env-ios .section-title,
+body.env-android .paste-title,
+body.env-ios .paste-title,
+body.env-android .dropdown-title,
+body.env-ios .dropdown-title,
+body.env-android .editor-filename,
+body.env-ios .editor-filename {
+  color: #f8fafc !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+body.env-android .ia-neon,
+body.env-ios .ia-neon {
+  color: #38bdf8 !important;
+  -webkit-text-fill-color: #38bdf8 !important;
+}
+
+body.env-android .login-subtitle,
+body.env-ios .login-subtitle,
+body.env-android .section-hint,
+body.env-ios .section-hint,
+body.env-android .ai-sub,
+body.env-ios .ai-sub,
+body.env-android .meaning-description,
+body.env-ios .meaning-description,
+body.env-android .paste-desc,
+body.env-ios .paste-desc,
+body.env-android .acc-label,
+body.env-ios .acc-label {
+  color: #94a3b8 !important;
+}
+
+/* Botões na mesma paleta dark-blue do site */
+body.env-android .glass-btn,
+body.env-ios .glass-btn {
+  background: rgba(19, 30, 52, 0.96) !important;
+  border: 1px solid rgba(59, 130, 246, 0.35) !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45) !important;
+}
+
+body.env-android .glass-btn:active,
+body.env-ios .glass-btn:active {
+  background: rgba(37, 99, 235, 0.28) !important;
+  border-color: #38bdf8 !important;
+}
+
+body.env-android .glass-btn.primary-btn,
+body.env-ios .glass-btn.primary-btn {
+  background: linear-gradient(135deg, #2563eb, #0284c7) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+body.env-android .glass-btn.ghost-btn,
+body.env-ios .glass-btn.ghost-btn {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #cbd5e1 !important;
+}
+
+body.env-android .glass-btn.danger-glass-btn,
+body.env-ios .glass-btn.danger-glass-btn {
+  background: rgba(127, 29, 29, 0.85) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #fecaca !important;
+}
+
+body.env-android .guest-warning-box,
+body.env-ios .guest-warning-box {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  color: #cbd5e1 !important;
+}
+
+body.env-android .guest-warning-box .warning-text,
+body.env-ios .guest-warning-box .warning-text {
+  color: #cbd5e1 !important;
+}
+
+body.env-android .guest-warning-box strong,
+body.env-ios .guest-warning-box strong {
+  color: #38bdf8 !important;
+}
+
+body.env-android .glass-input,
+body.env-ios .glass-input,
+body.env-android .glass-select,
+body.env-ios .glass-select {
+  background: #070d19 !important;
+  border: 1px solid rgba(59, 130, 246, 0.38) !important;
+  color: #f8fafc !important;
+  font-size: 16px !important;
+}
+
+body.env-android .glass-input::placeholder,
+body.env-ios .glass-input::placeholder {
+  color: #64748b !important;
+}
+
+/* Shell Principal Mobile */
 body.env-android .app-shell,
 body.env-ios .app-shell {
   display: flex !important;
@@ -96,9 +209,9 @@ body.env-ios .mobile-proj-chip {
   max-width: 165px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.2);
-  border: 1px solid rgba(59, 130, 246, 0.45);
-  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
@@ -115,12 +228,14 @@ body.env-ios .mobile-more-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  min-width: 36px;
   height: 34px;
-  padding: 0 !important;
-  font-size: 1.05rem;
+  padding: 0 8px !important;
+  font-size: 0.95rem;
+  font-weight: 800;
 }
 
+/* Sheets flutuantes separados: Projetos vs Idioma */
 .mobile-tools-sheet {
   display: none;
 }
@@ -136,9 +251,9 @@ body.env-ios .mobile-tools-sheet.is-open {
   right: 10px;
   padding: 14px;
   border-radius: 14px;
-  background: #0d1526;
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+  background: #0b1222;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
   z-index: 95;
 }
 
@@ -148,6 +263,33 @@ body.env-ios .mobile-tools-sheet.is-open {
   gap: 8px;
 }
 
+.mobile-lang-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-lang-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(19, 30, 52, 0.95);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #e2e8f0;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.mobile-lang-opt.active {
+  background: rgba(37, 99, 235, 0.26);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+/* Área de trabalho mobile em abas */
 body.env-android .workspace-grid,
 body.env-ios .workspace-grid {
   display: block !important;
@@ -176,6 +318,7 @@ body.env-ios .right-preview-sidebar {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Aba 1: Linguagens */
 body.env-android[data-mobile-tab="langs"] .left-langs-sidebar,
 body.env-ios[data-mobile-tab="langs"] .left-langs-sidebar {
   display: flex !important;
@@ -190,6 +333,14 @@ body.env-ios[data-mobile-tab="langs"] .language-buttons-list {
   gap: 8px !important;
 }
 
+body.env-android .language-buttons-list button,
+body.env-ios .language-buttons-list button {
+  background: rgba(17, 27, 46, 0.96) !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Aba 2: Editor */
 body.env-android[data-mobile-tab="editor"] .center-column,
 body.env-ios[data-mobile-tab="editor"] .center-column {
   display: flex !important;
@@ -234,6 +385,7 @@ body.env-ios .code-editor {
   font-size: 16px !important;
   line-height: 1.45 !important;
   padding: 10px !important;
+  color: #f8fafc !important;
 }
 
 .mobile-quick-keys {
@@ -246,8 +398,8 @@ body.env-ios[data-mobile-tab="editor"] .mobile-quick-keys {
   align-items: center;
   gap: 5px;
   padding: 6px 8px;
-  background: #09101f;
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  background: #080e1c;
+  border-top: 1px solid rgba(59, 130, 246, 0.25);
   overflow-x: auto;
   flex-shrink: 0;
 }
@@ -258,7 +410,7 @@ body.env-ios[data-mobile-tab="editor"] .mobile-quick-keys {
   height: 32px;
   border-radius: 7px;
   border: 1px solid rgba(59, 130, 246, 0.35);
-  background: #131d33;
+  background: #131f38;
   color: #e2e8f0;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.85rem;
@@ -271,12 +423,33 @@ body.env-ios[data-mobile-tab="editor"] .mobile-quick-keys {
   color: #052e16;
 }
 
+/* Aba 3: Preview em Moldura Realista de Smartphone Compacto */
 body.env-android[data-mobile-tab="preview"] .right-preview-sidebar,
 body.env-ios[data-mobile-tab="preview"] .right-preview-sidebar {
   display: flex !important;
   flex-direction: column !important;
   padding: 10px !important;
   overflow: hidden !important;
+}
+
+body.env-android .right-preview-sidebar > .panel-section:first-child,
+body.env-ios .right-preview-sidebar > .panel-section:first-child {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 4px 6px 8px !important;
+  margin-bottom: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+body.env-android .right-preview-sidebar .preview-controls,
+body.env-ios .right-preview-sidebar .preview-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  margin: 0 !important;
 }
 
 body.env-android .right-preview-sidebar #btn-desktop-view,
@@ -286,22 +459,75 @@ body.env-ios .right-preview-sidebar #btn-mobile-view {
   display: none !important;
 }
 
+body.env-android #btn-refresh-preview,
+body.env-ios #btn-refresh-preview {
+  width: auto !important;
+  padding: 6px 12px !important;
+  font-size: 0.76rem !important;
+  border-radius: 999px !important;
+}
+
 body.env-android .preview-stage,
 body.env-ios .preview-stage {
   flex: 1 !important;
   width: 100% !important;
   height: 100% !important;
-  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+  overflow: hidden !important;
 }
 
 body.env-android .device-frame,
 body.env-ios .device-frame {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  border-radius: 10px !important;
+  width: min(296px, 82vw) !important;
+  height: min(510px, calc(100% - 8px)) !important;
+  max-width: 296px !important;
+  border: 6px solid #1e293b !important;
+  border-radius: 34px !important;
+  background: #090d16 !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(56, 189, 248, 0.32) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
 }
 
+body.env-android .device-frame::before,
+body.env-ios .device-frame::before {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 14px;
+  margin: 7px auto 5px;
+  border-radius: 999px;
+  background: #04070f;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  flex-shrink: 0;
+}
+
+body.env-android .device-frame::after,
+body.env-ios .device-frame::after {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin: 5px auto 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  flex-shrink: 0;
+}
+
+body.env-android .live-preview-frame,
+body.env-ios .live-preview-frame {
+  flex: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 18px !important;
+}
+
+/* Aba 4: MissIA Chat sem bolhas brancas */
 body.env-android #ai-orb-btn,
 body.env-ios #ai-orb-btn {
   display: none !important;
@@ -325,13 +551,14 @@ body.env-ios .floating-chat-window {
   border-radius: 16px !important;
 }
 
-body.env-android .chat-input,
-body.env-ios .chat-input,
-body.env-android .glass-input,
-body.env-ios .glass-input {
-  font-size: 16px !important;
+body.env-android .chat-messages > div,
+body.env-ios .chat-messages > div {
+  background: rgba(20, 32, 56, 0.96) !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  color: #e2e8f0 !important;
 }
 
+/* Barra de Navegação Inferior */
 .mobile-bottom-nav {
   display: none;
 }
@@ -343,8 +570,8 @@ body.env-ios .mobile-bottom-nav {
   align-items: center;
   height: calc(56px + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  background: #080d19;
-  border-top: 1px solid rgba(59, 130, 246, 0.28);
+  background: #070c18;
+  border-top: 1px solid rgba(56, 189, 248, 0.28);
   flex-shrink: 0;
   z-index: 60;
 }
@@ -371,7 +598,7 @@ body.env-ios .mobile-bottom-nav {
 
 .mb-nav-btn.active {
   color: #38bdf8;
-  background: rgba(37, 99, 235, 0.14);
+  background: rgba(37, 99, 235, 0.16);
 }
 
 body.kb-active .mobile-bottom-nav {
@@ -382,6 +609,7 @@ body.kb-active .workspace-grid {
   height: calc(100dvh - 54px - env(safe-area-inset-top)) !important;
 }
 
+/* Modais responsivos */
 body.env-android .login-card,
 body.env-ios .login-card,
 body.env-android .paste-card,
